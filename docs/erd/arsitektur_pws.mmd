@@ -1,0 +1,11 @@
+flowchart LR
+  C1["Swagger UI (/api-docs)"] --> B
+  C2["Web Chatbot UI (/chatbot — Bonus)"] --> B
+  C3["Postman / curl / Android PAM"] --> B
+  subgraph B["Backend REST API — Vercel (Node.js + Express.js MVC)"]
+    R["Routes (routes/api.js)"] --> M["Middleware (JWT Bearer & Error Handler)"]
+    M --> CT["Controllers (logika, validasi, HPP, stok, chatbot)"]
+    CT --> MD["Models (Sequelize ORM)"]
+  end
+  MD -->|"SQL (SSL)"| DB[("Supabase Cloud<br/>PostgreSQL")]
+  CT -.->|"HTTP (opsional,<br/>fallback DB lokal)"| LLM["LLM API Eksternal"]

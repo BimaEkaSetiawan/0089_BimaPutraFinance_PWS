@@ -1,0 +1,15 @@
+flowchart LR
+  Owner(("Owner"))
+  LLM(("LLM API (Opsional)"))
+  Owner --- UC01["UC-01 Registrasi, Login & Refresh JWT"]
+  Owner --- UC02["UC-02 Kelola Petani (CRUDS)"]
+  Owner --- UC03["UC-03 Kelola Pelanggan/Pasar (CRUDS)"]
+  Owner --- UC04["UC-04 Kelola Produk/Grade (CRUDS)"]
+  Owner --- UC05["UC-05 Kelola Pembelian (CRUDS)"]
+  Owner --- UC06["UC-06 Kelola Penjualan (CRUDS)"]
+  Owner --- UC07["UC-07 Lihat Stok Otomatis per Grade"]
+  Owner --- UC08["UC-08 Kelola Pengeluaran (CRUD)"]
+  Owner --- UC09["UC-09 Laporan Laba Rugi (HPP) & CSV Data"]
+  Owner --- UC10["UC-10 Chatbot Keuangan & UI Web (Bonus PWS)"]
+  Owner --- UC11["UC-11 Dokumentasi & Uji Swagger (/api-docs)"]
+  UC10 -.->|"fallback DB lokal"| LLM

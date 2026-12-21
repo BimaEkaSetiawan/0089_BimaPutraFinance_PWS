@@ -1,0 +1,17 @@
+# Rahasia & environment lokal (JANGAN pernah di-commit!)
+.env
+.env.local
+.env.*
+!.env.example
+
+# Dependensi & build
+node_modules/
+dist/
+coverage/
+*.log
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

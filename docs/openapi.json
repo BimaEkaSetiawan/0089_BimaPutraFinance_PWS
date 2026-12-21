@@ -1,0 +1,1887 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API Sistem Pencatatan Keuangan UD. Bima Putra (PWS 2026)",
+    "version": "1.0.0",
+    "description": "Backend REST API (Node.js + Express.js + Sequelize + Supabase PostgreSQL) dengan JWT Bearer Auth, CRUDS lengkap, stok dinamis, laporan laba rugi HPP rata-rata, dan Bonus Chatbot Keuangan (/chatbot)."
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "Server aktif (Lokal atau Vercel)"
+    },
+    {
+      "url": "http://localhost:3000/api",
+      "description": "Development lokal"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "PetaniInput": {
+        "type": "object",
+        "required": [
+          "nama"
+        ],
+        "properties": {
+          "nama": {
+            "type": "string",
+            "example": "Pak Budi"
+          },
+          "alamat": {
+            "type": "string",
+            "example": "Kejajar, Wonosobo"
+          },
+          "noHp": {
+            "type": "string",
+            "example": "081234567890"
+          },
+          "catatan": {
+            "type": "string",
+            "example": "Panen rutin"
+          }
+        }
+      },
+      "Petani": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nama": {
+            "type": "string"
+          },
+          "alamat": {
+            "type": "string",
+            "nullable": true
+          },
+          "noHp": {
+            "type": "string",
+            "nullable": true
+          },
+          "catatan": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PelangganInput": {
+        "type": "object",
+        "required": [
+          "nama"
+        ],
+        "properties": {
+          "nama": {
+            "type": "string",
+            "example": "Pasar Induk Kertek"
+          },
+          "lokasi": {
+            "type": "string",
+            "example": "Kertek, Wonosobo"
+          },
+          "kontak": {
+            "type": "string",
+            "example": "081298765432"
+          },
+          "jenis": {
+            "type": "string",
+            "example": "Pasar Grosir"
+          }
+        }
+      },
+      "Pelanggan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nama": {
+            "type": "string"
+          },
+          "lokasi": {
+            "type": "string",
+            "nullable": true
+          },
+          "kontak": {
+            "type": "string",
+            "nullable": true
+          },
+          "jenis": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ProdukInput": {
+        "type": "object",
+        "required": [
+          "nama",
+          "hargaBeli",
+          "hargaJual"
+        ],
+        "properties": {
+          "nama": {
+            "type": "string",
+            "example": "Super"
+          },
+          "satuan": {
+            "type": "string",
+            "example": "kg"
+          },
+          "hargaBeli": {
+            "type": "integer",
+            "example": 8000
+          },
+          "hargaJual": {
+            "type": "integer",
+            "example": 10000
+          }
+        }
+      },
+      "Produk": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nama": {
+            "type": "string"
+          },
+          "satuan": {
+            "type": "string"
+          },
+          "hargaBeli": {
+            "type": "integer"
+          },
+          "hargaJual": {
+            "type": "integer"
+          },
+          "stok": {
+            "type": "number"
+          }
+        }
+      },
+      "PembelianInput": {
+        "type": "object",
+        "required": [
+          "petaniId",
+          "produkId",
+          "jumlah",
+          "harga",
+          "statusBayar"
+        ],
+        "properties": {
+          "tanggal": {
+            "type": "string",
+            "example": "2026-12-21"
+          },
+          "petaniId": {
+            "type": "integer",
+            "example": 1
+          },
+          "produkId": {
+            "type": "integer",
+            "example": 1
+          },
+          "jumlah": {
+            "type": "number",
+            "example": 1000
+          },
+          "harga": {
+            "type": "integer",
+            "example": 8000
+          },
+          "statusBayar": {
+            "type": "string",
+            "enum": [
+              "LUNAS",
+              "BELUM_LUNAS"
+            ]
+          },
+          "fotoNota": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Pembelian": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "tanggal": {
+            "type": "string"
+          },
+          "petaniId": {
+            "type": "integer"
+          },
+          "petaniNama": {
+            "type": "string"
+          },
+          "produkId": {
+            "type": "integer"
+          },
+          "produkNama": {
+            "type": "string"
+          },
+          "jumlah": {
+            "type": "number"
+          },
+          "harga": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "statusBayar": {
+            "type": "string"
+          },
+          "fotoNota": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PenjualanInput": {
+        "type": "object",
+        "required": [
+          "pelangganId",
+          "produkId",
+          "jumlah",
+          "harga",
+          "statusBayar"
+        ],
+        "properties": {
+          "tanggal": {
+            "type": "string",
+            "example": "2026-12-22"
+          },
+          "pelangganId": {
+            "type": "integer",
+            "example": 1
+          },
+          "produkId": {
+            "type": "integer",
+            "example": 1
+          },
+          "jumlah": {
+            "type": "number",
+            "example": 600
+          },
+          "harga": {
+            "type": "integer",
+            "example": 10000
+          },
+          "statusBayar": {
+            "type": "string",
+            "enum": [
+              "LUNAS",
+              "BELUM_LUNAS"
+            ]
+          },
+          "fotoNota": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Penjualan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "tanggal": {
+            "type": "string"
+          },
+          "pelangganId": {
+            "type": "integer"
+          },
+          "pelangganNama": {
+            "type": "string"
+          },
+          "produkId": {
+            "type": "integer"
+          },
+          "produkNama": {
+            "type": "string"
+          },
+          "jumlah": {
+            "type": "number"
+          },
+          "harga": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "statusBayar": {
+            "type": "string"
+          },
+          "fotoNota": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PengeluaranInput": {
+        "type": "object",
+        "required": [
+          "kategori",
+          "nominal"
+        ],
+        "properties": {
+          "tanggal": {
+            "type": "string",
+            "example": "2026-12-22"
+          },
+          "kategori": {
+            "type": "string",
+            "enum": [
+              "ANGKUT",
+              "KEMASAN",
+              "UPAH",
+              "LAINNYA"
+            ]
+          },
+          "nominal": {
+            "type": "integer",
+            "example": 500000
+          },
+          "keterangan": {
+            "type": "string",
+            "example": "Ongkos truk ke pasar"
+          }
+        }
+      },
+      "Pengeluaran": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "tanggal": {
+            "type": "string"
+          },
+          "kategori": {
+            "type": "string"
+          },
+          "nominal": {
+            "type": "integer"
+          },
+          "keterangan": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Cek status API & koneksi database Supabase",
+        "responses": {
+          "200": {
+            "description": "Server & DB aktif"
+          },
+          "503": {
+            "description": "DB tidak terhubung"
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Registrasi akun tunggal Owner",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nama",
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "nama": {
+                    "type": "string",
+                    "example": "Bima Eka Setiawan"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "owner@bimaputra.id"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 6,
+                    "example": "rahasia123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Akun Owner dibuat"
+          },
+          "400": {
+            "description": "Validasi gagal"
+          },
+          "403": {
+            "description": "Akun Owner sudah ada"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login Owner (terbitkan Access & Refresh Token JWT)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "owner@bimaputra.id"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "rahasia123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login berhasil"
+          },
+          "401": {
+            "description": "Kredensial salah"
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Perbarui access token menggunakan refresh token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "refreshToken"
+                ],
+                "properties": {
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token baru diterbitkan"
+          },
+          "401": {
+            "description": "Refresh token tidak valid"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Profil Owner yang sedang login",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profil user"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/petani": {
+      "get": {
+        "tags": [
+          "Petani"
+        ],
+        "summary": "Daftar Petani",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Kata kunci pencarian (case-insensitive)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Petani"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Petani"
+        ],
+        "summary": "Tambah petani",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PetaniInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Petani"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/petani/{id}": {
+      "get": {
+        "tags": [
+          "Petani"
+        ],
+        "summary": "Detail petani",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Petani"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Petani"
+        ],
+        "summary": "Ubah petani",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PetaniInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Petani"
+        ],
+        "summary": "Hapus petani",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/pelanggan": {
+      "get": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Daftar Pelanggan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Kata kunci pencarian (case-insensitive)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Pelanggan"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Tambah pelanggan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PelangganInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pelanggan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/pelanggan/{id}": {
+      "get": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Detail pelanggan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pelanggan"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Ubah pelanggan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PelangganInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Hapus pelanggan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/produk": {
+      "get": {
+        "tags": [
+          "Produk"
+        ],
+        "summary": "Daftar Produk",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Kata kunci pencarian (case-insensitive)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Produk"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Produk"
+        ],
+        "summary": "Tambah produk",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdukInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Produk"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/produk/{id}": {
+      "get": {
+        "tags": [
+          "Produk"
+        ],
+        "summary": "Detail produk",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Produk"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Produk"
+        ],
+        "summary": "Ubah produk",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdukInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Produk"
+        ],
+        "summary": "Hapus produk",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/pembelian": {
+      "get": {
+        "tags": [
+          "Pembelian"
+        ],
+        "summary": "Daftar Pembelian",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Kata kunci pencarian (case-insensitive)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Pembelian"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pembelian"
+        ],
+        "summary": "Tambah pembelian",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PembelianInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pembelian"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/pembelian/{id}": {
+      "get": {
+        "tags": [
+          "Pembelian"
+        ],
+        "summary": "Detail pembelian",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pembelian"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Pembelian"
+        ],
+        "summary": "Ubah pembelian",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PembelianInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Pembelian"
+        ],
+        "summary": "Hapus pembelian",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/penjualan": {
+      "get": {
+        "tags": [
+          "Penjualan"
+        ],
+        "summary": "Daftar Penjualan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Kata kunci pencarian (case-insensitive)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Penjualan"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Penjualan"
+        ],
+        "summary": "Tambah penjualan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PenjualanInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Penjualan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/penjualan/{id}": {
+      "get": {
+        "tags": [
+          "Penjualan"
+        ],
+        "summary": "Detail penjualan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Penjualan"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Penjualan"
+        ],
+        "summary": "Ubah penjualan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PenjualanInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Penjualan"
+        ],
+        "summary": "Hapus penjualan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/pengeluaran": {
+      "get": {
+        "tags": [
+          "Pengeluaran"
+        ],
+        "summary": "Daftar Pengeluaran",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Pengeluaran"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pengeluaran"
+        ],
+        "summary": "Tambah pengeluaran",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PengeluaranInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pengeluaran"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/pengeluaran/{id}": {
+      "get": {
+        "tags": [
+          "Pengeluaran"
+        ],
+        "summary": "Detail pengeluaran",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pengeluaran"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Pengeluaran"
+        ],
+        "summary": "Ubah pengeluaran",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PengeluaranInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Pengeluaran"
+        ],
+        "summary": "Hapus pengeluaran",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/stok": {
+      "get": {
+        "tags": [
+          "Stok"
+        ],
+        "summary": "Ringkasan stok otomatis per grade & total",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ringkasan stok"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/laporan": {
+      "get": {
+        "tags": [
+          "Laporan"
+        ],
+        "summary": "Laporan laba rugi (HPP rata-rata), stok akhir, piutang & utang",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mulai",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "2026-12-01"
+            }
+          },
+          {
+            "name": "akhir",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "2026-12-31"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ringkasan laporan laba rugi"
+          },
+          "400": {
+            "description": "Tanggal tidak valid"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/laporan/transaksi": {
+      "get": {
+        "tags": [
+          "Laporan"
+        ],
+        "summary": "Daftar transaksi tergabung untuk ekspor CSV klien",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mulai",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "2026-12-01"
+            }
+          },
+          {
+            "name": "akhir",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "2026-12-31"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array baris transaksi"
+          },
+          "400": {
+            "description": "Tanggal tidak valid"
+          }
+        }
+      }
+    },
+    "/chat": {
+      "post": {
+        "tags": [
+          "Chatbot (Bonus PWS)"
+        ],
+        "summary": "Kirim pertanyaan ke chatbot keuangan UD. Bima Putra",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "message"
+                ],
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "example": "Berapa stok kentang Granola saat ini?"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Jawaban chatbot beserta source LLM/FALLBACK_DB"
+          },
+          "400": {
+            "description": "Pesan kosong / terlalu panjang"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/chat/history": {
+      "get": {
+        "tags": [
+          "Chatbot (Bonus PWS)"
+        ],
+        "summary": "Ambil riwayat percakapan chatbot milik Owner",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar pesan"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Chatbot (Bonus PWS)"
+        ],
+        "summary": "Hapus seluruh riwayat chatbot milik Owner",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Riwayat dihapus"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    }
+  }
+}

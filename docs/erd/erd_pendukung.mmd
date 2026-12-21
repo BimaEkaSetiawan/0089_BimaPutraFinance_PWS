@@ -1,0 +1,24 @@
+erDiagram
+  USERS ||--o{ CHAT_MESSAGES : riwayat
+  USERS {
+    bigserial id PK
+    varchar nama
+    varchar email UK
+    varchar password_hash
+    varchar role
+  }
+  CHAT_MESSAGES {
+    bigserial id PK
+    bigint user_id FK
+    varchar sender
+    text message
+    varchar source
+    timestamp created_at
+  }
+  PENGELUARAN {
+    bigserial id PK
+    date tanggal
+    varchar kategori
+    numeric nominal
+    varchar keterangan
+  }
