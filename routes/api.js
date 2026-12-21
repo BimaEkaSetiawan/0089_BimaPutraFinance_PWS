@@ -1,5 +1,6 @@
 const express = require('express');
 const sequelize = require('../config/db');
+const authController = require('../controller/authController');
 
 const router = express.Router();
 
@@ -21,5 +22,9 @@ router.get('/health', async (req, res) => {
     });
   }
 });
+
+// 2. Autentikasi (Register & Login)
+router.post('/auth/register', authController.register);
+router.post('/auth/login', authController.login);
 
 module.exports = router;
