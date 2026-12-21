@@ -3,6 +3,7 @@ const sequelize = require('../config/db');
 const authController = require('../controller/authController');
 const petaniController = require('../controller/petaniController');
 const pelangganController = require('../controller/pelangganController');
+const produkController = require('../controller/produkController');
 const { authMiddleware, requireRole } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -46,5 +47,12 @@ router.get('/pelanggan/:id', ...ownerGuard, pelangganController.getPelangganById
 router.post('/pelanggan', ...ownerGuard, pelangganController.createPelanggan);
 router.put('/pelanggan/:id', ...ownerGuard, pelangganController.updatePelanggan);
 router.delete('/pelanggan/:id', ...ownerGuard, pelangganController.deletePelanggan);
+
+// 5. CRUDS Data Master: Produk / Grade (stok dihitung dinamis)
+router.get('/produk', ...ownerGuard, produkController.listProduk);
+router.get('/produk/:id', ...ownerGuard, produkController.getProdukById);
+router.post('/produk', ...ownerGuard, produkController.createProduk);
+router.put('/produk/:id', ...ownerGuard, produkController.updateProduk);
+router.delete('/produk/:id', ...ownerGuard, produkController.deleteProduk);
 
 module.exports = router;
