@@ -1,9 +1,11 @@
 const express = require('express');
 const sequelize = require('../config/db');
 const authController = require('../controller/authController');
+const petaniController = require('../controller/petaniController');
 const { authMiddleware, requireRole } = require('../middleware/authMiddleware');
 
 const router = express.Router();
+const ownerGuard = [authMiddleware, requireRole('Owner')];
 
 // 1. Healthcheck API & Koneksi Supabase PostgreSQL (Publik)
 router.get('/health', async (req, res) => {
@@ -28,6 +30,13 @@ router.get('/health', async (req, res) => {
 router.post('/auth/register', authController.register);
 router.post('/auth/login', authController.login);
 router.post('/auth/refresh', authController.refresh);
-router.get('/auth/me', authMiddleware, requireRole('Owner'), authController.me);
+router.get('/auth/me', ...ownerGuard, authController.me);
+
+// 3. CRUDS Data Master: Petani
+router.get('/petani', ...ownerGuard, petaniController.listPetani);
+router.get('/petani/:id', ...ownerGuard, petaniController.getPetaniById);
+router.post('/petani', ...ownerGuard, petaniController.createPetani);
+router.put('/petani/:id', ...ownerGuard, petaniController.updatePetani);
+router.delete('/petani/:id', ...ownerGuard, petaniController.deletePetani);
 
 module.exports = router;
