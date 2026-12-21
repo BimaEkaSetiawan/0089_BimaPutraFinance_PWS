@@ -158,7 +158,69 @@ async function login(req, res, next) {
   }
 }
 
+async function refresh(req, res, next) {
+  try {
+    const rawToken =
+      req.body && typeof req.body.refreshToken === 'string' ? req.body.refreshToken.trim() : '';
+
+    if (!rawToken) {
+      return sendError(res, 401, 'Refresh token wajib disertakan', 'INVALID_REFRESH_TOKEN');
+    }
+
+    const refreshSecret = process.env.JWT_REFRESH_SECRET;
+    if (!refreshSecret) {
+      return sendError(
+        res,
+        500,
+        'Konfigurasi JWT_REFRESH_SECRET belum diatur di server',
+        'SERVER_CONFIG_ERROR'
+      );
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(rawToken, refreshSecret);
+    } catch (err) {
+      if (err && err.name === 'TokenExpiredError') {
+        return sendError(res, 401, 'Refresh token telah kedaluwarsa', 'REFRESH_TOKEN_EXPIRED');
+      }
+      return sendError(res, 401, 'Refresh token tidak valid', 'INVALID_REFRESH_TOKEN');
+    }
+
+    if (!decoded || !decoded.id || (decoded.tokenType && decoded.tokenType !== 'refresh')) {
+      return sendError(res, 401, 'Refresh token tidak valid', 'INVALID_REFRESH_TOKEN');
+    }
+
+    const user = await User.findByPk(Number(decoded.id));
+    if (!user || user.role !== 'Owner') {
+      return sendError(res, 401, 'Akun pengguna tidak ditemukan atau tidak valid', 'UNAUTHORIZED');
+    }
+
+    const tokens = issueTokens(user);
+    return res.status(200).json(tokens);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function me(req, res, next) {
+  try {
+    const user = await User.findByPk(req.user.id);
+    if (!user) {
+      return sendError(res, 401, 'Akun pengguna tidak ditemukan', 'UNAUTHORIZED');
+    }
+
+    return res.status(200).json({
+      user: mapUser(user),
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   register,
   login,
+  refresh,
+  me,
 };
