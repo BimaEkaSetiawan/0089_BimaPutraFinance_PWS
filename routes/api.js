@@ -2,6 +2,7 @@ const express = require('express');
 const sequelize = require('../config/db');
 const authController = require('../controller/authController');
 const petaniController = require('../controller/petaniController');
+const pelangganController = require('../controller/pelangganController');
 const { authMiddleware, requireRole } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -38,5 +39,12 @@ router.get('/petani/:id', ...ownerGuard, petaniController.getPetaniById);
 router.post('/petani', ...ownerGuard, petaniController.createPetani);
 router.put('/petani/:id', ...ownerGuard, petaniController.updatePetani);
 router.delete('/petani/:id', ...ownerGuard, petaniController.deletePetani);
+
+// 4. CRUDS Data Master: Pelanggan / Pasar
+router.get('/pelanggan', ...ownerGuard, pelangganController.listPelanggan);
+router.get('/pelanggan/:id', ...ownerGuard, pelangganController.getPelangganById);
+router.post('/pelanggan', ...ownerGuard, pelangganController.createPelanggan);
+router.put('/pelanggan/:id', ...ownerGuard, pelangganController.updatePelanggan);
+router.delete('/pelanggan/:id', ...ownerGuard, pelangganController.deletePelanggan);
 
 module.exports = router;
