@@ -8,6 +8,7 @@ const pembelianController = require('../controller/pembelianController');
 const penjualanController = require('../controller/penjualanController');
 const stokController = require('../controller/stokController');
 const pengeluaranController = require('../controller/pengeluaranController');
+const laporanController = require('../controller/laporanController');
 const { authMiddleware, requireRole } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -82,5 +83,8 @@ router.get('/pengeluaran/:id', ...ownerGuard, pengeluaranController.getPengeluar
 router.post('/pengeluaran', ...ownerGuard, pengeluaranController.createPengeluaran);
 router.put('/pengeluaran/:id', ...ownerGuard, pengeluaranController.updatePengeluaran);
 router.delete('/pengeluaran/:id', ...ownerGuard, pengeluaranController.deletePengeluaran);
+
+// 10. Laporan Laba Rugi (HPP Rata-Rata)
+router.get('/laporan', ...ownerGuard, laporanController.getLaporan);
 
 module.exports = router;
