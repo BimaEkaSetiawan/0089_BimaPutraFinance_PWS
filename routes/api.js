@@ -84,7 +84,8 @@ router.post('/pengeluaran', ...ownerGuard, pengeluaranController.createPengeluar
 router.put('/pengeluaran/:id', ...ownerGuard, pengeluaranController.updatePengeluaran);
 router.delete('/pengeluaran/:id', ...ownerGuard, pengeluaranController.deletePengeluaran);
 
-// 10. Laporan Laba Rugi (HPP Rata-Rata)
+// 10. Laporan Laba Rugi (HPP Rata-Rata) & Transaksi Gabungan CSV
 router.get('/laporan', ...ownerGuard, laporanController.getLaporan);
+router.get('/laporan/transaksi', ...ownerGuard, laporanController.getLaporanTransaksi);
 
 module.exports = router;

@@ -1,5 +1,12 @@
 const { Op } = require('sequelize');
-const { Produk, Pembelian, Penjualan, Pengeluaran } = require('../models');
+const {
+  Produk,
+  Petani,
+  Pelanggan,
+  Pembelian,
+  Penjualan,
+  Pengeluaran,
+} = require('../models');
 const { sendError, getTodayWIB, isValidDateString } = require('../utils/response');
 const { normalizeStockNumber } = require('../utils/stockHelper');
 
@@ -193,8 +200,110 @@ async function getLaporan(req, res, next) {
   }
 }
 
+async function getLaporanTransaksi(req, res, next) {
+  try {
+    const { errors, mulai, akhir } = resolvePeriodeRange(req.query);
+    if (Object.keys(errors).length > 0) {
+      return sendError(res, 400, 'Parameter periode laporan tidak valid', 'VALIDATION_ERROR', errors);
+    }
+
+    const dateWhere = { tanggal: { [Op.between]: [mulai, akhir] } };
+
+    const [pembelianList, penjualanList, pengeluaranList] = await Promise.all([
+      Pembelian.findAll({
+        where: dateWhere,
+        include: [
+          { model: Petani, as: 'petani', attributes: ['id', 'nama'] },
+          { model: Produk, as: 'produk', attributes: ['id', 'nama'] },
+        ],
+        order: [
+          ['tanggal', 'ASC'],
+          ['id', 'ASC'],
+        ],
+      }),
+      Penjualan.findAll({
+        where: dateWhere,
+        include: [
+          { model: Pelanggan, as: 'pelanggan', attributes: ['id', 'nama'] },
+          { model: Produk, as: 'produk', attributes: ['id', 'nama'] },
+        ],
+        order: [
+          ['tanggal', 'ASC'],
+          ['id', 'ASC'],
+        ],
+      }),
+      Pengeluaran.findAll({
+        where: dateWhere,
+        order: [
+          ['tanggal', 'ASC'],
+          ['id', 'ASC'],
+        ],
+      }),
+    ]);
+
+    const merged = [];
+
+    for (const row of pembelianList) {
+      merged.push({
+        _order: 1,
+        _id: Number(row.id),
+        tanggal: row.tanggal,
+        jenis: 'PEMBELIAN',
+        pihak: row.petani ? row.petani.nama : '',
+        produk: row.produk ? row.produk.nama : '',
+        jumlah: normalizeStockNumber(row.jumlah),
+        harga: Math.round(Number(row.harga || 0)),
+        total: Math.round(Number(row.total || 0)),
+        statusBayar: row.status_bayar,
+      });
+    }
+
+    for (const row of penjualanList) {
+      merged.push({
+        _order: 2,
+        _id: Number(row.id),
+        tanggal: row.tanggal,
+        jenis: 'PENJUALAN',
+        pihak: row.pelanggan ? row.pelanggan.nama : '',
+        produk: row.produk ? row.produk.nama : '',
+        jumlah: normalizeStockNumber(row.jumlah),
+        harga: Math.round(Number(row.harga || 0)),
+        total: Math.round(Number(row.total || 0)),
+        statusBayar: row.status_bayar,
+      });
+    }
+
+    for (const row of pengeluaranList) {
+      merged.push({
+        _order: 3,
+        _id: Number(row.id),
+        tanggal: row.tanggal,
+        jenis: 'PENGELUARAN',
+        pihak: row.kategori,
+        produk: '',
+        jumlah: 0,
+        harga: 0,
+        total: Math.round(Number(row.nominal || 0)),
+        statusBayar: 'LUNAS',
+      });
+    }
+
+    merged.sort((a, b) => {
+      if (a.tanggal !== b.tanggal) return a.tanggal.localeCompare(b.tanggal);
+      if (a._order !== b._order) return a._order - b._order;
+      return a._id - b._id;
+    });
+
+    const formatted = merged.map(({ _order, _id, ...item }) => item);
+    return res.status(200).json(formatted);
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   resolvePeriodeRange,
   buildLaporanData,
   getLaporan,
+  getLaporanTransaksi,
 };
