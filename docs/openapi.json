@@ -1009,6 +1009,9 @@
           },
           "401": {
             "description": "Unauthorized"
+          },
+          "409": {
+            "description": "Nama produk/grade sudah terdaftar"
           }
         }
       }
@@ -1089,6 +1092,9 @@
           },
           "404": {
             "description": "Not Found"
+          },
+          "409": {
+            "description": "Nama produk/grade sudah terdaftar"
           }
         }
       },
@@ -1282,6 +1288,9 @@
           },
           "404": {
             "description": "Not Found"
+          },
+          "422": {
+            "description": "STOK_NEGATIF — perubahan membuat stok grade menjadi negatif"
           }
         }
       },
@@ -1312,8 +1321,8 @@
           "404": {
             "description": "Not Found"
           },
-          "409": {
-            "description": "Conflict"
+          "422": {
+            "description": "STOK_NEGATIF — stok pembelian ini sudah terpakai untuk penjualan"
           }
         }
       }
@@ -1395,6 +1404,9 @@
           },
           "401": {
             "description": "Unauthorized"
+          },
+          "422": {
+            "description": "STOK_KURANG — jumlah melebihi stok tersedia"
           }
         }
       }
@@ -1475,6 +1487,9 @@
           },
           "404": {
             "description": "Not Found"
+          },
+          "422": {
+            "description": "STOK_KURANG — jumlah melebihi stok tersedia"
           }
         }
       },

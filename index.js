@@ -1,9 +1,10 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
 
 const apiRoutes = require('./routes/api');
+const { setupSwagger } = require('./docs/swagger');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -19,6 +20,9 @@ app.use(express.urlencoded({ extended: true }));
 // Sajian statis Web UI Chatbot (Bonus PWS 5%-7%, diselesaikan pada Tahap 3)
 app.use('/chatbot', express.static(path.join(__dirname, 'public', 'chatbot')));
 
+// Dokumentasi Swagger UI (/api-docs) & spesifikasi raw (/api-docs.json) ramah Vercel
+setupSwagger(app);
+
 // Halaman info singkat API (Publik)
 app.get('/', (req, res) => {
   return res.status(200).json({
@@ -26,6 +30,7 @@ app.get('/', (req, res) => {
     version: '1.0.0',
     author: 'Bima Eka Setiawan (20240140089)',
     documentation: '/api-docs',
+    openapiSpec: '/api-docs.json',
     chatbot: '/chatbot',
     health: '/api/health',
   });
