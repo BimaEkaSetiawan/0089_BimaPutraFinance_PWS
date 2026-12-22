@@ -1,12 +1,12 @@
 const { Op } = require('sequelize');
-const { Pembelian, Petani, Produk } = require('../models');
+const { sequelize, Pembelian, Petani, Produk } = require('../models');
 const {
   sendError,
   getTodayWIB,
   isValidDateString,
   parseIdParam,
 } = require('../utils/response');
-const { normalizeStockNumber } = require('../utils/stockHelper');
+const { getStockByProdukId, normalizeStockNumber } = require('../utils/stockHelper');
 
 const VALID_STATUS_BAYAR = ['LUNAS', 'BELUM_LUNAS'];
 
@@ -200,8 +200,149 @@ async function createPembelian(req, res, next) {
   }
 }
 
+async function updatePembelian(req, res, next) {
+  const id = parseIdParam(req.params.id);
+  if (!id) {
+    return sendError(res, 400, 'Parameter ID pembelian tidak valid', 'VALIDATION_ERROR', {
+      id: 'ID harus berupa bilangan bulat positif',
+    });
+  }
+
+  const t = await sequelize.transaction();
+  try {
+    const row = await Pembelian.findByPk(id, { transaction: t });
+    if (!row) {
+      await t.rollback();
+      return sendError(res, 404, 'Data pembelian tidak ditemukan', 'NOT_FOUND');
+    }
+
+    const { errors, data } = validatePembelianInput(req.body, row.tanggal);
+    if (Object.keys(errors).length > 0) {
+      await t.rollback();
+      return sendError(res, 400, 'Validasi transaksi pembelian gagal', 'VALIDATION_ERROR', errors);
+    }
+
+    const petani = await Petani.findByPk(data.petani_id, { transaction: t });
+    const lockIds = [...new Set([Number(row.produk_id), Number(data.produk_id)])].sort(
+      (a, b) => a - b
+    );
+    const lockedProduks = new Map();
+    for (const pid of lockIds) {
+      const p = await Produk.findByPk(pid, {
+        transaction: t,
+        lock: t.LOCK && t.LOCK.UPDATE ? t.LOCK.UPDATE : undefined,
+      });
+      if (p) lockedProduks.set(pid, p);
+    }
+
+    const produkBaru = lockedProduks.get(Number(data.produk_id));
+    const refErrors = {};
+    if (!petani) refErrors.petaniId = 'Data petani tidak ditemukan';
+    if (!produkBaru) refErrors.produkId = 'Data produk tidak ditemukan';
+    if (Object.keys(refErrors).length > 0) {
+      await t.rollback();
+      return sendError(
+        res,
+        400,
+        'Referensi petani atau produk tidak valid',
+        'VALIDATION_ERROR',
+        refErrors
+      );
+    }
+
+    const oldProdukId = Number(row.produk_id);
+    const newProdukId = Number(data.produk_id);
+    const oldJumlah = normalizeStockNumber(row.jumlah);
+    const newJumlah = normalizeStockNumber(data.jumlah);
+
+    const stokProdukLama = await getStockByProdukId(oldProdukId, { transaction: t });
+    const stokSimulasi =
+      oldProdukId === newProdukId
+        ? normalizeStockNumber(stokProdukLama - oldJumlah + newJumlah)
+        : normalizeStockNumber(stokProdukLama - oldJumlah);
+
+    if (stokSimulasi < 0) {
+      await t.rollback();
+      return sendError(
+        res,
+        422,
+        `Stok grade ini hanya tersisa ${stokProdukLama} kg, sudah terpakai untuk penjualan`,
+        'STOK_NEGATIF'
+      );
+    }
+
+    await row.update(data, { transaction: t });
+    await t.commit();
+
+    return res.status(200).json(
+      mapPembelian(
+        {
+          ...(typeof row.get === 'function' ? row.get({ plain: true }) : row),
+          ...data,
+        },
+        {
+          petaniNama: petani.nama,
+          produkNama: produkBaru.nama,
+        }
+      )
+    );
+  } catch (err) {
+    if (!t.finished) {
+      await t.rollback();
+    }
+    return next(err);
+  }
+}
+
+async function deletePembelian(req, res, next) {
+  const id = parseIdParam(req.params.id);
+  if (!id) {
+    return sendError(res, 400, 'Parameter ID pembelian tidak valid', 'VALIDATION_ERROR', {
+      id: 'ID harus berupa bilangan bulat positif',
+    });
+  }
+
+  const t = await sequelize.transaction();
+  try {
+    const row = await Pembelian.findByPk(id, { transaction: t });
+    if (!row) {
+      await t.rollback();
+      return sendError(res, 404, 'Data pembelian tidak ditemukan', 'NOT_FOUND');
+    }
+
+    await Produk.findByPk(Number(row.produk_id), {
+      transaction: t,
+      lock: t.LOCK && t.LOCK.UPDATE ? t.LOCK.UPDATE : undefined,
+    });
+
+    const stokSaatIni = await getStockByProdukId(row.produk_id, { transaction: t });
+    const stokSetelahHapus = normalizeStockNumber(stokSaatIni - Number(row.jumlah));
+
+    if (stokSetelahHapus < 0) {
+      await t.rollback();
+      return sendError(
+        res,
+        422,
+        `Stok grade ini hanya tersisa ${stokSaatIni} kg, sudah terpakai untuk penjualan`,
+        'STOK_NEGATIF'
+      );
+    }
+
+    await row.destroy({ transaction: t });
+    await t.commit();
+    return res.status(204).send();
+  } catch (err) {
+    if (!t.finished) {
+      await t.rollback();
+    }
+    return next(err);
+  }
+}
+
 module.exports = {
   listPembelian,
   getPembelianById,
   createPembelian,
+  updatePembelian,
+  deletePembelian,
 };

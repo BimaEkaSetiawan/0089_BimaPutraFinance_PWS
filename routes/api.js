@@ -60,5 +60,7 @@ router.delete('/produk/:id', ...ownerGuard, produkController.deleteProduk);
 router.get('/pembelian', ...ownerGuard, pembelianController.listPembelian);
 router.get('/pembelian/:id', ...ownerGuard, pembelianController.getPembelianById);
 router.post('/pembelian', ...ownerGuard, pembelianController.createPembelian);
+router.put('/pembelian/:id', ...ownerGuard, pembelianController.updatePembelian);
+router.delete('/pembelian/:id', ...ownerGuard, pembelianController.deletePembelian);
 
 module.exports = router;
