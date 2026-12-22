@@ -220,8 +220,123 @@ async function createPenjualan(req, res, next) {
   }
 }
 
+async function updatePenjualan(req, res, next) {
+  const id = parseIdParam(req.params.id);
+  if (!id) {
+    return sendError(res, 400, 'Parameter ID penjualan tidak valid', 'VALIDATION_ERROR', {
+      id: 'ID harus berupa bilangan bulat positif',
+    });
+  }
+
+  const t = await sequelize.transaction();
+  try {
+    const row = await Penjualan.findByPk(id, { transaction: t });
+    if (!row) {
+      await t.rollback();
+      return sendError(res, 404, 'Data penjualan tidak ditemukan', 'NOT_FOUND');
+    }
+
+    const { errors, data } = validatePenjualanInput(req.body, row.tanggal);
+    if (Object.keys(errors).length > 0) {
+      await t.rollback();
+      return sendError(res, 400, 'Validasi transaksi penjualan gagal', 'VALIDATION_ERROR', errors);
+    }
+
+    const pelanggan = await Pelanggan.findByPk(data.pelanggan_id, { transaction: t });
+    const lockIds = [...new Set([Number(row.produk_id), Number(data.produk_id)])].sort(
+      (a, b) => a - b
+    );
+    const lockedProduks = new Map();
+    for (const pid of lockIds) {
+      const p = await Produk.findByPk(pid, {
+        transaction: t,
+        lock: t.LOCK && t.LOCK.UPDATE ? t.LOCK.UPDATE : undefined,
+      });
+      if (p) lockedProduks.set(pid, p);
+    }
+
+    const produkBaru = lockedProduks.get(Number(data.produk_id));
+    const refErrors = {};
+    if (!pelanggan) refErrors.pelangganId = 'Data pelanggan tidak ditemukan';
+    if (!produkBaru) refErrors.produkId = 'Data produk tidak ditemukan';
+    if (Object.keys(refErrors).length > 0) {
+      await t.rollback();
+      return sendError(
+        res,
+        400,
+        'Referensi pelanggan atau produk tidak valid',
+        'VALIDATION_ERROR',
+        refErrors
+      );
+    }
+
+    const oldProdukId = Number(row.produk_id);
+    const newProdukId = Number(data.produk_id);
+    const stokSaatIni = await getStockByProdukId(newProdukId, { transaction: t });
+
+    // Jika produk sama, tambahkan kembali jumlah penjualan lama sebelum validasi jumlah baru
+    const tersedia =
+      oldProdukId === newProdukId
+        ? normalizeStockNumber(stokSaatIni + Number(row.jumlah))
+        : stokSaatIni;
+
+    if (data.jumlah > tersedia) {
+      await t.rollback();
+      return res.status(422).json({
+        code: 'STOK_KURANG',
+        message: `Stok tidak cukup, tersedia ${tersedia} kg`,
+        tersedia,
+      });
+    }
+
+    await row.update(data, { transaction: t });
+    await t.commit();
+
+    return res.status(200).json(
+      mapPenjualan(
+        {
+          ...(typeof row.get === 'function' ? row.get({ plain: true }) : row),
+          ...data,
+        },
+        {
+          pelangganNama: pelanggan.nama,
+          produkNama: produkBaru.nama,
+        }
+      )
+    );
+  } catch (err) {
+    if (!t.finished) {
+      await t.rollback();
+    }
+    return next(err);
+  }
+}
+
+async function deletePenjualan(req, res, next) {
+  try {
+    const id = parseIdParam(req.params.id);
+    if (!id) {
+      return sendError(res, 400, 'Parameter ID penjualan tidak valid', 'VALIDATION_ERROR', {
+        id: 'ID harus berupa bilangan bulat positif',
+      });
+    }
+
+    const row = await Penjualan.findByPk(id);
+    if (!row) {
+      return sendError(res, 404, 'Data penjualan tidak ditemukan', 'NOT_FOUND');
+    }
+
+    await row.destroy();
+    return res.status(204).send();
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   listPenjualan,
   getPenjualanById,
   createPenjualan,
+  updatePenjualan,
+  deletePenjualan,
 };

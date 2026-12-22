@@ -68,5 +68,7 @@ router.delete('/pembelian/:id', ...ownerGuard, pembelianController.deletePembeli
 router.get('/penjualan', ...ownerGuard, penjualanController.listPenjualan);
 router.get('/penjualan/:id', ...ownerGuard, penjualanController.getPenjualanById);
 router.post('/penjualan', ...ownerGuard, penjualanController.createPenjualan);
+router.put('/penjualan/:id', ...ownerGuard, penjualanController.updatePenjualan);
+router.delete('/penjualan/:id', ...ownerGuard, penjualanController.deletePenjualan);
 
 module.exports = router;
