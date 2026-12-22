@@ -6,6 +6,7 @@ const pelangganController = require('../controller/pelangganController');
 const produkController = require('../controller/produkController');
 const pembelianController = require('../controller/pembelianController');
 const penjualanController = require('../controller/penjualanController');
+const stokController = require('../controller/stokController');
 const { authMiddleware, requireRole } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -70,5 +71,8 @@ router.get('/penjualan/:id', ...ownerGuard, penjualanController.getPenjualanById
 router.post('/penjualan', ...ownerGuard, penjualanController.createPenjualan);
 router.put('/penjualan/:id', ...ownerGuard, penjualanController.updatePenjualan);
 router.delete('/penjualan/:id', ...ownerGuard, penjualanController.deletePenjualan);
+
+// 8. Ringkasan Stok Otomatis per Grade
+router.get('/stok', ...ownerGuard, stokController.getStokSummary);
 
 module.exports = router;
