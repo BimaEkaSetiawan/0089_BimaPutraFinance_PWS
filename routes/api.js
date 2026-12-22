@@ -7,6 +7,7 @@ const produkController = require('../controller/produkController');
 const pembelianController = require('../controller/pembelianController');
 const penjualanController = require('../controller/penjualanController');
 const stokController = require('../controller/stokController');
+const pengeluaranController = require('../controller/pengeluaranController');
 const { authMiddleware, requireRole } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -74,5 +75,12 @@ router.delete('/penjualan/:id', ...ownerGuard, penjualanController.deletePenjual
 
 // 8. Ringkasan Stok Otomatis per Grade
 router.get('/stok', ...ownerGuard, stokController.getStokSummary);
+
+// 9. CRUD Pengeluaran Operasional
+router.get('/pengeluaran', ...ownerGuard, pengeluaranController.listPengeluaran);
+router.get('/pengeluaran/:id', ...ownerGuard, pengeluaranController.getPengeluaranById);
+router.post('/pengeluaran', ...ownerGuard, pengeluaranController.createPengeluaran);
+router.put('/pengeluaran/:id', ...ownerGuard, pengeluaranController.updatePengeluaran);
+router.delete('/pengeluaran/:id', ...ownerGuard, pengeluaranController.deletePengeluaran);
 
 module.exports = router;
