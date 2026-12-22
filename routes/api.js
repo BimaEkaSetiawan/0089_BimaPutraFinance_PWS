@@ -5,6 +5,7 @@ const petaniController = require('../controller/petaniController');
 const pelangganController = require('../controller/pelangganController');
 const produkController = require('../controller/produkController');
 const pembelianController = require('../controller/pembelianController');
+const penjualanController = require('../controller/penjualanController');
 const { authMiddleware, requireRole } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -62,5 +63,10 @@ router.get('/pembelian/:id', ...ownerGuard, pembelianController.getPembelianById
 router.post('/pembelian', ...ownerGuard, pembelianController.createPembelian);
 router.put('/pembelian/:id', ...ownerGuard, pembelianController.updatePembelian);
 router.delete('/pembelian/:id', ...ownerGuard, pembelianController.deletePembelian);
+
+// 7. CRUDS Transaksi Penjualan
+router.get('/penjualan', ...ownerGuard, penjualanController.listPenjualan);
+router.get('/penjualan/:id', ...ownerGuard, penjualanController.getPenjualanById);
+router.post('/penjualan', ...ownerGuard, penjualanController.createPenjualan);
 
 module.exports = router;
