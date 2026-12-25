@@ -31,7 +31,7 @@ assert.ok(bearerScheme, 'Skema keamanan BearerAuth wajib ada pada components.sec
 assert.strictEqual(bearerScheme.type, 'http', 'BearerAuth.type harus bernilai "http"');
 assert.strictEqual(bearerScheme.scheme, 'bearer', 'BearerAuth.scheme harus bernilai "bearer"');
 
-// 3. Validasi seluruh path inti SRS terdokumentasi beserta metodenya
+// 3. Validasi seluruh path inti SRS + Bonus Chatbot terdokumentasi beserta metodenya
 const expectedEndpoints = {
   '/health': ['get'],
   '/auth/register': ['post'],
@@ -53,6 +53,8 @@ const expectedEndpoints = {
   '/pengeluaran/{id}': ['get', 'put', 'delete'],
   '/laporan': ['get'],
   '/laporan/transaksi': ['get'],
+  '/chat': ['post'],
+  '/chat/history': ['get', 'delete'],
 };
 
 assert.ok(spec.paths && typeof spec.paths === 'object', 'Objek paths wajib ada di openapi.json');
@@ -92,7 +94,14 @@ for (const [routePath, methods] of Object.entries(expectedEndpoints)) {
   }
 }
 
+// 5. Pastikan aset UI Web Chatbot (/chatbot) lengkap
+const chatbotFiles = ['index.html', 'style.css', 'app.js'];
+for (const fileName of chatbotFiles) {
+  const fullPath = path.join(__dirname, '..', 'public', 'chatbot', fileName);
+  assert.ok(fs.existsSync(fullPath), `File UI chatbot public/chatbot/${fileName} wajib tersedia`);
+}
+
 // eslint-disable-next-line no-console
 console.log(
-  `PASS: docs/openapi.json valid (${spec.openapi}), BearerAuth lengkap, dan ${Object.keys(expectedEndpoints).length} path inti sinkron dengan routes/api.js.`
+  `PASS: docs/openapi.json valid (${spec.openapi}), BearerAuth lengkap, ${Object.keys(expectedEndpoints).length} path API (termasuk Chatbot) sinkron dengan routes/api.js, dan UI /chatbot tersedia.`
 );

@@ -1838,6 +1838,8 @@
                 "properties": {
                   "message": {
                     "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
                     "example": "Berapa stok kentang Granola saat ini?"
                   }
                 }
@@ -1847,7 +1849,30 @@
         },
         "responses": {
           "200": {
-            "description": "Jawaban chatbot beserta source LLM/FALLBACK_DB"
+            "description": "Jawaban chatbot beserta source LLM/FALLBACK_DB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reply": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "LLM",
+                        "FALLBACK_DB"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "Pesan kosong / terlalu panjang"
@@ -1871,7 +1896,44 @@
         ],
         "responses": {
           "200": {
-            "description": "Daftar pesan"
+            "description": "Daftar pesan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "sender": {
+                        "type": "string",
+                        "enum": [
+                          "USER",
+                          "BOT"
+                        ]
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "USER_INPUT",
+                          "LLM",
+                          "FALLBACK_DB"
+                        ]
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "Unauthorized"
