@@ -9,6 +9,7 @@ const penjualanController = require('../controller/penjualanController');
 const stokController = require('../controller/stokController');
 const pengeluaranController = require('../controller/pengeluaranController');
 const laporanController = require('../controller/laporanController');
+const chatController = require('../controller/chatController');
 const { authMiddleware, requireRole } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -87,5 +88,10 @@ router.delete('/pengeluaran/:id', ...ownerGuard, pengeluaranController.deletePen
 // 10. Laporan Laba Rugi (HPP Rata-Rata) & Transaksi Gabungan CSV
 router.get('/laporan', ...ownerGuard, laporanController.getLaporan);
 router.get('/laporan/transaksi', ...ownerGuard, laporanController.getLaporanTransaksi);
+
+// 11. Bonus PWS (5%-7%): Chatbot Keuangan Hybrid
+router.post('/chat', ...ownerGuard, chatController.postChat);
+router.get('/chat/history', ...ownerGuard, chatController.getChatHistory);
+router.delete('/chat/history', ...ownerGuard, chatController.deleteChatHistory);
 
 module.exports = router;
