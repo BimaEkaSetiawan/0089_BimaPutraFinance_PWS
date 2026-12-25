@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asisten Keuangan — UD. Bima Putra</title>
+  <link rel="stylesheet" href="/chatbot/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Tampilan Login Singkat Owner -->
+    <section id="login-view" class="login-container" aria-label="Login Owner">
+      <div class="login-card">
+        <div class="brand-badge">UD. BIMA PUTRA · PWS 2026</div>
+        <h1 class="login-title">Asisten Keuangan</h1>
+        <p class="login-subtitle">
+          Masuk menggunakan akun <strong>Owner</strong> untuk mengakses ringkasan stok kentang Granola,
+          laporan laba rugi HPP, pengeluaran, dan piutang secara real-time.
+        </p>
+
+        <div id="login-alert" class="alert-box hidden" role="alert"></div>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-email">Email Owner</label>
+            <input
+              type="email"
+              id="login-email"
+              name="email"
+              placeholder="owner@bimaputra.id"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              placeholder="Masukkan password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <button type="submit" id="login-submit" class="btn btn-primary btn-block">
+            Masuk ke Chatbot
+          </button>
+        </form>
+
+        <div class="login-footer">
+          <span>Belum mendaftarkan akun Owner?</span>
+          <a href="/api-docs" target="_blank" rel="noopener noreferrer">Buka Swagger UI (/api-docs)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tampilan Utama Percakapan Chatbot -->
+    <section id="chat-view" class="chat-container hidden" aria-label="Percakapan Asisten Keuangan">
+      <header class="chat-header">
+        <div class="header-brand">
+          <div class="brand-avatar" aria-hidden="true">BP</div>
+          <div>
+            <h1 class="header-title">Asisten Keuangan — UD. Bima Putra</h1>
+            <p class="header-subtitle">
+              Owner: <span id="owner-name">Owner</span> · Data Real-Time Supabase
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <a
+            href="/api-docs"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-ghost btn-sm"
+          >
+            Swagger UI
+          </a>
+          <button type="button" id="clear-history-btn" class="btn btn-outline btn-sm">
+            Hapus Riwayat
+          </button>
+          <button type="button" id="logout-btn" class="btn btn-danger-ghost btn-sm">
+            Logout
+          </button>
+        </div>
+      </header>
+
+      <!-- Tombol Pertanyaan Cepat (Quick Prompts) -->
+      <div class="quick-prompts" aria-label="Pertanyaan cepat">
+        <button type="button" class="prompt-chip" data-prompt="Berapa stok kentang sekarang?">
+          Berapa stok kentang sekarang?
+        </button>
+        <button type="button" class="prompt-chip" data-prompt="Ringkasan laba bulan ini">
+          Ringkasan laba bulan ini
+        </button>
+        <button type="button" class="prompt-chip" data-prompt="Berapa total piutang &amp; utang?">
+          Berapa total piutang &amp; utang?
+        </button>
+        <button type="button" class="prompt-chip" data-prompt="Rincian pengeluaran bulan ini">
+          Rincian pengeluaran bulan ini
+        </button>
+      </div>
+
+      <div id="chat-banner" class="chat-banner hidden" role="status"></div>
+
+      <!-- Area Pesan Percakapan -->
+      <main id="chat-messages" class="chat-messages" aria-live="polite"></main>
+
+      <!-- Indikator Proses -->
+      <div id="typing-indicator" class="typing-indicator hidden">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="typing-label">Sedang memproses data keuangan...</span>
+      </div>
+
+      <!-- Form Input Pesan -->
+      <form id="chat-form" class="chat-composer" novalidate>
+        <div class="composer-input-wrap">
+          <textarea
+            id="chat-input"
+            rows="1"
+            maxlength="500"
+            placeholder="Ketik pertanyaan keuangan (maks. 500 karakter)..."
+            required
+          ></textarea>
+          <span id="char-count" class="char-count">0/500</span>
+        </div>
+        <button type="submit" id="send-btn" class="btn btn-primary">
+          Kirim
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <script src="/chatbot/app.js"></script>
+</body>
+</html>

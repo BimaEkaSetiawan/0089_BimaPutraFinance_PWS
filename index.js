@@ -8,6 +8,7 @@ const { setupSwagger } = require('./docs/swagger');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
+const chatbotStaticDir = path.join(__dirname, 'public', 'chatbot');
 
 app.use(
   cors({
@@ -17,8 +18,11 @@ app.use(
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Sajian statis Web UI Chatbot (Bonus PWS 5%-7%, diselesaikan pada Tahap 3)
-app.use('/chatbot', express.static(path.join(__dirname, 'public', 'chatbot')));
+// Sajian statis Web UI Chatbot (Bonus PWS 5%-7%) — mendukung /chatbot maupun /chatbot/ di Vercel
+app.get(['/chatbot', '/chatbot/'], (req, res) => {
+  return res.sendFile(path.join(chatbotStaticDir, 'index.html'));
+});
+app.use('/chatbot', express.static(chatbotStaticDir));
 
 // Dokumentasi Swagger UI (/api-docs) & spesifikasi raw (/api-docs.json) ramah Vercel
 setupSwagger(app);
